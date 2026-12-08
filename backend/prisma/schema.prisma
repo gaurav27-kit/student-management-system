@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Gender {
+  Male
+  Female
+  Other
+}
+
+enum StudentStatus {
+  Active
+  Inactive
+  Graduated
+  Suspended
+}
+
+model Student {
+  id            String        @id @default(uuid()) @db.Char(36)
+  fullName      String        @map("full_name") @db.VarChar(120)
+  email         String        @unique @db.VarChar(150)
+  phoneNumber   String        @map("phone_number") @db.VarChar(20)
+  rollNumber    String        @unique @map("roll_number") @db.VarChar(50)
+  gender        Gender
+  dateOfBirth   DateTime      @map("date_of_birth") @db.Date
+  department    String        @db.VarChar(100)
+  course        String        @db.VarChar(100)
+  yearSemester  String        @map("year_semester") @db.VarChar(50)
+  address       String        @db.Text
+  admissionDate DateTime      @map("admission_date") @db.Date
+  status        StudentStatus @default(Active)
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  @@index([department])
+  @@index([status])
+  @@map("students")
+}
+
+model Auth {
+  id           String   @id @default(uuid()) @db.Char(36)
+  fullName     String   @map("full_name") @db.VarChar(120)
+  email        String   @unique @db.VarChar(150)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("auth_users")
+}
